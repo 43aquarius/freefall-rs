@@ -7,3 +7,29 @@ license.workspace = true
 publish.workspace = true
 
 [dependencies]
+freefall-protocol.workspace = true
+freefall-gate.workspace = true
+freefall-lines.workspace = true
+freefall-brain-common.workspace = true
+freefall-brain-providers.workspace = true
+freefall-brain-audio.workspace = true
+
+anyhow.workspace = true
+async-trait.workspace = true
+axum.workspace = true
+base64.workspace = true
+bytes.workspace = true
+chrono.workspace = true
+futures-util.workspace = true
+hmac.workspace = true
+image.workspace = true
+regex.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tokio-tungstenite.workspace = true
+tracing.workspace = true
+url.workspace = true
+uuid.workspace = true
