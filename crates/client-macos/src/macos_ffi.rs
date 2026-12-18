@@ -574,7 +574,9 @@ pub use native::{
 
 #[cfg(test)]
 mod tests {
+    #[cfg(not(target_os = "macos"))]
     use super::*;
+    #[cfg(not(target_os = "macos"))]
     use crate::proc::DarwinProcessProbe;
 
     #[test]

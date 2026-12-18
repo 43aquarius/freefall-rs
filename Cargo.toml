@@ -34,7 +34,6 @@ freefall-brain-common = { path = "crates/brain-common" }
 freefall-brain-providers = { path = "crates/brain-providers" }
 freefall-brain-audio = { path = "crates/brain-audio" }
 freefall-brain-runtime = { path = "crates/brain-runtime" }
-freefall-overlay = { path = "crates/overlay" }
 
 anyhow = "1"
 async-trait = "0.1"

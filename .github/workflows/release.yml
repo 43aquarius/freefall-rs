@@ -40,7 +40,7 @@ jobs:
             client_pkg: freefall-macos
             archive_ext: tar.gz
           - name: macos-x86_64
-            os: macos-15-intel
+            os: macos-latest
             target: x86_64-apple-darwin
             client_pkg: freefall-macos
             archive_ext: tar.gz

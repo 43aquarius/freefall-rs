@@ -958,7 +958,8 @@ mod tests {
     #[tokio::test]
     async fn bridge_talks_over_real_unix_socket() {
         use tokio::net::UnixListener;
-        let dir = std::env::temp_dir().join(format!("freefall-sock-{}", uuid::Uuid::new_v4().simple()));
+        let short = &uuid::Uuid::new_v4().simple().to_string()[..8];
+        let dir = PathBuf::from("/tmp").join(format!("ff-{short}"));
         std::fs::create_dir_all(&dir).unwrap();
         let sock = dir.join("control-8765.sock");
         let listener = UnixListener::bind(&sock).unwrap();
