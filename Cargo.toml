@@ -1,0 +1,69 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/protocol",
+    "crates/client-core",
+    "crates/client-windows",
+    "crates/client-linux",
+    "crates/brain-pycompat",
+    "crates/brain-gate",
+    "crates/brain-lines",
+    "crates/brain-common",
+    "crates/brain-providers",
+    "crates/brain-audio",
+    "crates/brain-runtime",
+    "crates/freefall-cli",
+]
+
+[workspace.package]
+version = "0.3.0"
+edition = "2024"
+rust-version = "1.85"
+license = "MIT"
+publish = false
+
+[workspace.dependencies]
+freefall-protocol = { path = "crates/protocol" }
+freefall-client-core = { path = "crates/client-core" }
+freefall-pycompat = { path = "crates/brain-pycompat" }
+freefall-gate = { path = "crates/brain-gate" }
+freefall-lines = { path = "crates/brain-lines" }
+freefall-brain-common = { path = "crates/brain-common" }
+freefall-brain-providers = { path = "crates/brain-providers" }
+freefall-brain-audio = { path = "crates/brain-audio" }
+freefall-brain-runtime = { path = "crates/brain-runtime" }
+
+anyhow = "1"
+async-trait = "0.1"
+axum = { version = "0.8", features = ["ws", "json", "query", "http1", "tokio"] }
+base64 = "0.22"
+bytes = "1"
+chrono = { version = "0.4", features = ["serde"] }
+clap = { version = "4", features = ["derive", "env"] }
+fancy-regex = { version = "0.20", default-features = false, features = ["std", "unicode", "perf"] }
+futures-util = { version = "0.3", features = ["sink"] }
+getrandom = "0.4"
+hmac = "0.12"
+hound = "3.5"
+image = { version = "0.25", default-features = false, features = ["jpeg", "png"] }
+regex = { version = "1", default-features = false, features = ["std", "unicode", "perf"] }
+reqwest = { version = "0.12", default-features = false, features = ["json", "stream", "multipart", "rustls-tls"] }
+rmp-serde = "1.3"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+thiserror = "2"
+tokio = { version = "1", features = ["full"] }
+tokio-stream = "0.1"
+tokio-tungstenite = { version = "0.26", features = ["rustls-tls-webpki-roots"] }
+toml = "0.8"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+tungstenite = { version = "0.30", default-features = false, features = ["handshake"] }
+url = "2"
+uuid = { version = "1", features = ["v4"] }
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
