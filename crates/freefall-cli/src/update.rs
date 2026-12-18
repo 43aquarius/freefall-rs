@@ -697,7 +697,7 @@ impl FoundRelease {
 }
 
 enum FindOutcome {
-    Found(FoundRelease),
+    Found(Box<FoundRelease>),
     Status(Value),
 }
 
@@ -767,11 +767,11 @@ async fn find_release(
         })));
     };
     let release_url = feed.release_tag_url(tag);
-    Ok(FindOutcome::Found(FoundRelease {
+    Ok(FindOutcome::Found(Box::new(FoundRelease {
         manifest: m,
         asset,
         release_url,
-    }))
+    })))
 }
 
 /// Check GitHub once for a signed newer release.

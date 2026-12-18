@@ -303,7 +303,7 @@ fn test_provider_factory_and_payload_builders() {
     let resp_payload = build_responses_payload(
         "gpt-6-luna",
         &[Message::system("sys"), Message::user("click it")],
-        &[frame.clone()],
+        std::slice::from_ref(&frame),
         &[],
         500,
     );
@@ -314,7 +314,7 @@ fn test_provider_factory_and_payload_builders() {
     let anth_payload = anthropic::build_payload(
         "claude-haiku-5-5",
         &[Message::system("sys"), Message::user("hello")],
-        &[frame.clone()],
+        std::slice::from_ref(&frame),
         400,
     );
     assert_eq!(anth_payload["system"], "sys");

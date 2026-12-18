@@ -945,6 +945,27 @@ dependencies = [
 ]
 
 [[package]]
+name = "freefall-macos"
+version = "0.3.0"
+dependencies = [
+ "freefall-client-core",
+ "image",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "freefall-overlay"
+version = "0.3.0"
+dependencies = [
+ "freefall-lines",
+ "image",
+ "serde",
+ "serde_json",
+ "thiserror",
+]
+
+[[package]]
 name = "freefall-protocol"
 version = "0.3.0"
 dependencies = [

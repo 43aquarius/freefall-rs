@@ -715,10 +715,12 @@ impl CodexTransport for ProcessTransport {
     }
 }
 
+type PendingRequests = Arc<Mutex<HashMap<u64, oneshot::Sender<Result<Value, ProviderError>>>>>;
+
 pub struct CodexClient {
     transport: Arc<dyn CodexTransport>,
     next_id: AtomicU64,
-    pending: Arc<Mutex<HashMap<u64, oneshot::Sender<Result<Value, ProviderError>>>>>,
+    pending: PendingRequests,
     threads: Arc<Mutex<HashMap<String, mpsc::UnboundedSender<Option<Value>>>>>,
     closed: Arc<AtomicBool>,
     account: Mutex<Option<Value>>,

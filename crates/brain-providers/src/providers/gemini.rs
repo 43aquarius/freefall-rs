@@ -824,6 +824,7 @@ pub fn action_to_lines(
 }
 
 /// Build a Gemini Computer Use `streamGenerateContent` request payload.
+#[allow(clippy::too_many_arguments)]
 pub fn build_computer_use_payload(
     messages: &[Message],
     images: &[Frame],

@@ -1,0 +1,107 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (e.g. v0.3.0)"
+        required: true
+        default: "v0.3.0"
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build:
+    name: Build (${{ matrix.name }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: linux-x86_64
+            os: ubuntu-latest
+            target: x86_64-unknown-linux-gnu
+            client_pkg: freefall-linux
+            archive_ext: tar.gz
+          - name: windows-x86_64
+            os: windows-latest
+            target: x86_64-pc-windows-msvc
+            client_pkg: freefall-windows
+            archive_ext: zip
+          - name: macos-aarch64
+            os: macos-latest
+            target: aarch64-apple-darwin
+            client_pkg: freefall-macos
+            archive_ext: tar.gz
+          - name: macos-x86_64
+            os: macos-15-intel
+            target: x86_64-apple-darwin
+            client_pkg: freefall-macos
+            archive_ext: tar.gz
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Build release binaries
+        shell: bash
+        run: |
+          cargo build --release --target ${{ matrix.target }} -p freefall-cli -p ${{ matrix.client_pkg }}
+
+      - name: Package release archive
+        shell: bash
+        run: |
+          mkdir -p dist/pkg
+          if [ "${{ runner.os }}" = "Windows" ]; then
+            cp target/${{ matrix.target }}/release/freefall.exe dist/pkg/freefall.exe
+            cp target/${{ matrix.target }}/release/${{ matrix.client_pkg }}.exe dist/pkg/freefall-client.exe
+            cat << 'BAT' > dist/pkg/start-freefall.bat
+          @echo off
+          echo Starting Freefall Brain server on ws://127.0.0.1:8765/v1/session ...
+          "%~dp0freefall.exe" serve
+          pause
+          BAT
+            cp README.md LICENSE dist/pkg/
+            pwsh -Command "Compress-Archive -Path dist/pkg/* -DestinationPath dist/freefall-${{ matrix.name }}.zip"
+          else
+            cp target/${{ matrix.target }}/release/freefall dist/pkg/freefall
+            cp target/${{ matrix.target }}/release/${{ matrix.client_pkg }} dist/pkg/freefall-client
+            cp README.md LICENSE dist/pkg/
+            tar -C dist/pkg -czf dist/freefall-${{ matrix.name }}.tar.gz .
+          fi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-${{ matrix.name }}
+          path: dist/freefall-*
+
+  publish:
+    name: Publish GitHub Release
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+      - name: Generate SHA256SUMS
+        run: |
+          cd artifacts
+          sha256sum freefall-* > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+      - name: Create Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.tag || github.ref_name }}
+          generate_release_notes: true
+          files: artifacts/*

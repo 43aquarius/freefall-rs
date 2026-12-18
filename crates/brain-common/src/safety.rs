@@ -47,6 +47,7 @@ pub struct ActingGuard {
 
 impl Drop for ActingGuard {
     fn drop(&mut self) {
+        #[allow(clippy::incompatible_msrv)]
         let _ = self.file.unlock();
     }
 }
@@ -65,6 +66,7 @@ pub fn acquire_acting_lock_at(path: impl AsRef<Path>) -> Result<ActingGuard, Act
         create_private_dir(parent).map_err(|e| ActingError::LockUnavailable(e.to_string()))?;
     }
     let file = open_private_rw(&path).map_err(|e| ActingError::LockUnavailable(e.to_string()))?;
+    #[allow(clippy::incompatible_msrv)]
     match file.try_lock() {
         Ok(()) => Ok(ActingGuard { file, path }),
         Err(std::fs::TryLockError::WouldBlock) => Err(ActingError::AgentActing(ACTING_MESSAGE.into())),

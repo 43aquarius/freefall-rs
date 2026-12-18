@@ -277,7 +277,7 @@ impl RepeatGuard {
         let written = cmd.as_written().to_string();
         self.turn_actions.push(written.clone());
         let blocked = self.repeat_streak >= 1
-            && self.prev_actions.len() >= i + 1
+            && self.prev_actions.len() > i
             && self.turn_actions[..=i] == self.prev_actions[..=i];
         if blocked {
             self.repeat_blocked.push(written);

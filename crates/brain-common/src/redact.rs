@@ -360,17 +360,10 @@ pub fn scrub_long_tokens(text: &str) -> String {
     for m in re.find_iter(scanned) {
         out.push_str(&scanned[last..m.start()]);
         let run = m.as_str();
-        let scrub = if is_support_id(scanned, m.start(), run) {
-            false
-        } else if run.contains("****") && run.bytes().any(|b| b.is_ascii_alphanumeric()) {
-            true
-        } else if run.split(['-', '_', '*', '+', '/', '=']).any(looks_random) {
-            true
-        } else if run.contains(['+', '/', '=']) && looks_base64(run) {
-            true
-        } else {
-            false
-        };
+        let scrub = !is_support_id(scanned, m.start(), run)
+            && ((run.contains("****") && run.bytes().any(|b| b.is_ascii_alphanumeric()))
+                || run.split(['-', '_', '*', '+', '/', '=']).any(looks_random)
+                || (run.contains(['+', '/', '=']) && looks_base64(run)));
         if scrub {
             out.push_str(MARK);
         } else {
@@ -401,11 +394,9 @@ fn url_end(url: &str) -> usize {
     for (i, ch) in url[..end].char_indices() {
         if ch == '(' {
             open_at.push(i);
-        } else if ch == ')' {
-            if open_at.pop().is_none() {
-                end = i;
-                break;
-            }
+        } else if ch == ')' && open_at.pop().is_none() {
+            end = i;
+            break;
         }
     }
     if let Some(&first_open) = open_at.first()

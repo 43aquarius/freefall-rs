@@ -224,8 +224,10 @@ mod tests {
 
     fn temp_cfg() -> (Config, std::path::PathBuf) {
         let dir = std::env::temp_dir().join(format!("freefall-cli-notes-{}", Uuid::new_v4().simple()));
-        let mut cfg = Config::default();
-        cfg.data_dir = dir.to_string_lossy().into_owned();
+        let cfg = Config {
+            data_dir: dir.to_string_lossy().into_owned(),
+            ..Default::default()
+        };
         (cfg, dir)
     }
 

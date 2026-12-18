@@ -1,0 +1,18 @@
+[package]
+name = "freefall-macos"
+description = "Pure Rust Freefall client for macOS (CoreGraphics, Accessibility, CGEvent)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "freefall-macos"
+path = "src/main.rs"
+
+[dependencies]
+freefall-client-core.workspace = true
+image.workspace = true
+serde.workspace = true
+serde_json.workspace = true

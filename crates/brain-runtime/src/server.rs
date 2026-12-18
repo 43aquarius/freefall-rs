@@ -718,7 +718,7 @@ struct WireExecutor {
 impl Executor for WireExecutor {
     async fn execute(&self, cmd: &Command, frame: Option<&Frame>) -> ActionResult {
         let cmd_id = format!("cmd_{}", Uuid::new_v4().simple());
-        let frame_seq = frame.map(|f| f.seq as u32);
+        let frame_seq = frame.map(|f| f.seq);
         let target = cmd
             .args
             .get("x")
@@ -849,7 +849,7 @@ impl LoopObserver for WireObserver {
                 outcome: None,
                 reason: None,
                 target,
-                frame_seq: Some(frame.seq as u32),
+                frame_seq: Some(frame.seq),
                 withdrawn: None,
             },
         );
@@ -1102,7 +1102,6 @@ impl BrainSession {
         match Incoming::parse(text) {
             Ok(inc) => {
                 self.handle_client_event(inc).await;
-                return;
             }
             Err(parse_err) => {
                 // Accept convenience extension events: task.start, task.cancel, mode.set.
@@ -2052,8 +2051,10 @@ mod tests {
         let provider = Arc::new(FakeProvider::new("fake", vec![
             "click 320 240\ndone \"clicked ok\"".to_string(),
         ]));
-        let mut cfg = FreefallConfig::default();
-        cfg.dry_run = true;
+        let cfg = FreefallConfig {
+            dry_run: true,
+            ..Default::default()
+        };
         let summary =
             run_once_with_provider(cfg, "click the ok button", Mode::DryRun, provider, None)
                 .await
@@ -2074,9 +2075,11 @@ mod tests {
         let provider = Arc::new(FakeProvider::new("fake", vec![
             "click 400 300\ndone \"pressed submit\"".to_string(),
         ]));
-        let mut cfg = FreefallConfig::default();
-        cfg.decider = "off".to_string();
-        cfg.stt = "fake:click submit".to_string();
+        let cfg = FreefallConfig {
+            decider: "off".to_string(),
+            stt: "fake:click submit".to_string(),
+            ..Default::default()
+        };
 
         let hub = Arc::new(
             Hub::with_owner_token(cfg, Some(token.to_string())).with_provider(provider),
@@ -2192,10 +2195,8 @@ mod tests {
                             saw_say = true;
                         }
                     }
-                    BrainEvent::TaskUpdated(tu) => {
-                        if tu.state == "done" {
-                            saw_done = true;
-                        }
+                    BrainEvent::TaskUpdated(tu) if tu.state == "done" => {
+                        saw_done = true;
                     }
                     _ => {}
                 }

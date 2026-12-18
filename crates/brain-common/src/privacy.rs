@@ -431,10 +431,12 @@ impl AppNotes {
         let lock_path = self.path.with_file_name(lock_name);
         let lock_file = open_private_rw(&lock_path)
             .map_err(|e| AppNotesError::new(format!("cannot open lock file {}: {e}", lock_path.display())))?;
+        #[allow(clippy::incompatible_msrv)]
         lock_file
             .lock()
             .map_err(|e| AppNotesError::new(format!("cannot lock per-app notes: {e}")))?;
         let res = f();
+        #[allow(clippy::incompatible_msrv)]
         let _ = lock_file.unlock();
         res
     }

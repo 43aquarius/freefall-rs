@@ -199,14 +199,14 @@ fn configured_secrets() -> Vec<String> {
     let mut values: HashSet<String> = HashSet::new();
     for (k, v) in std::env::vars() {
         let upper = k.to_uppercase();
-        if names.contains(&k) || SECRET_SUFFIXES.iter().any(|s| upper.ends_with(s)) {
-            if v.len() >= MIN_SECRET_LEN {
-                values.insert(v);
-            }
+        if (names.contains(&k) || SECRET_SUFFIXES.iter().any(|s| upper.ends_with(s)))
+            && v.len() >= MIN_SECRET_LEN
+        {
+            values.insert(v);
         }
     }
     let mut list: Vec<String> = values.into_iter().collect();
-    list.sort_by(|a, b| b.len().cmp(&a.len()));
+    list.sort_by_key(|a| std::cmp::Reverse(a.len()));
     list
 }
 
@@ -292,7 +292,7 @@ pub fn redact(text: &str, extra: &[&str]) -> String {
             secrets.push((*s).to_string());
         }
     }
-    secrets.sort_by(|a, b| b.len().cmp(&a.len()));
+    secrets.sort_by_key(|a| std::cmp::Reverse(a.len()));
     secrets.dedup();
     for secret in &secrets {
         if out.contains(secret.as_str()) {
@@ -400,20 +400,10 @@ pub fn scrub_long_tokens(text: &str) -> String {
         let before_start = floor_char_boundary(slice, m.start().saturating_sub(40));
         let before = &slice[before_start..m.start()];
         let is_support = support.is_match(run) || id_label.is_match(before);
-        let should_scrub = if is_support {
-            false
-        } else if run.contains("****") && run.chars().any(|c| c.is_ascii_alphanumeric()) {
-            true
-        } else if run
-            .split(|c: char| matches!(c, '-' | '_' | '*' | '+' | '/' | '='))
-            .any(looks_random)
-        {
-            true
-        } else if (run.contains('+') || run.contains('/') || run.contains('=')) && looks_base64(run) {
-            true
-        } else {
-            false
-        };
+        let should_scrub = !is_support
+            && ((run.contains("****") && run.chars().any(|c| c.is_ascii_alphanumeric()))
+                || run.split(['-', '_', '*', '+', '/', '=']).any(looks_random)
+                || (run.contains(['+', '/', '=']) && looks_base64(run)));
         if should_scrub {
             out.push_str(REDACT_MARK);
         } else {

@@ -1028,10 +1028,12 @@ mod tests {
             let _ = axum::serve(listener, app).await;
         });
 
-        let mut cfg = Config::default();
-        cfg.provider = "ollama:qwen3-vl:8b".into();
-        cfg.decider = "local".into();
-        cfg.stt = "off".into();
+        let mut cfg = Config {
+            provider: "ollama:qwen3-vl:8b".into(),
+            decider: "local".into(),
+            stt: "off".into(),
+            ..Default::default()
+        };
         cfg.base_urls.insert(
             "ollama".into(),
             format!("http://127.0.0.1:{}/v1", addr.port()),

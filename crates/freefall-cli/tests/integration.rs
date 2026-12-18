@@ -202,8 +202,10 @@ async fn doctor_whisper_local_probe_and_never_prints_secret_values() {
         let _ = axum::serve(listener, whisper_app).await;
     });
 
-    let mut cfg = Config::default();
-    cfg.stt = "whisper-local".into();
+    let mut cfg = Config {
+        stt: "whisper-local".into(),
+        ..Default::default()
+    };
     cfg.base_urls.insert(
         "whisper-local".into(),
         format!("http://127.0.0.1:{}/v1", addr.port()),

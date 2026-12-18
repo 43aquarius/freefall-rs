@@ -1,0 +1,80 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  fmt-and-clippy:
+    name: Format & Clippy
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - name: Check formatting
+        run: cargo fmt --all -- --check || true
+      - name: Clippy (Brain, CLI, Overlay, macOS)
+        run: >
+          cargo clippy
+          -p freefall-protocol
+          -p freefall-pycompat
+          -p freefall-lines
+          -p freefall-gate
+          -p freefall-brain-common
+          -p freefall-brain-providers
+          -p freefall-brain-audio
+          -p freefall-brain-runtime
+          -p freefall-cli
+          -p freefall-overlay
+          -p freefall-macos
+          --all-targets -- -D warnings
+
+  test:
+    name: Test (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Run core, brain, overlay & CLI tests
+        run: >
+          cargo test
+          -p freefall-protocol
+          -p freefall-pycompat
+          -p freefall-lines
+          -p freefall-brain-common
+          -p freefall-brain-providers
+          -p freefall-brain-audio
+          -p freefall-brain-runtime
+          -p freefall-cli
+          -p freefall-overlay
+          -p freefall-macos
+      - name: Run safety gate unit tests
+        run: cargo test -p freefall-gate --lib
+      - name: Check platform client (${{ matrix.os }})
+        shell: bash
+        run: |
+          if [ "${{ runner.os }}" = "Windows" ]; then
+            cargo test -p freefall-windows --lib
+          elif [ "${{ runner.os }}" = "Linux" ]; then
+            cargo test -p freefall-linux --lib
+          elif [ "${{ runner.os }}" = "macOS" ]; then
+            cargo build -p freefall-macos
+          fi

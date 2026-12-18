@@ -712,10 +712,12 @@ mod tests {
 
     #[test]
     fn serve_notes_falls_back_to_local_decider_and_off_stt_without_keys() {
-        let mut cfg = Config::default();
-        cfg.provider = "fake:demo".into();
-        cfg.decider = "openai:gpt-6-luna".into();
-        cfg.stt = "openai:gpt-4o-mini-transcribe".into();
+        let mut cfg = Config {
+            provider: "fake:demo".into(),
+            decider: "openai:gpt-6-luna".into(),
+            stt: "openai:gpt-4o-mini-transcribe".into(),
+            ..Default::default()
+        };
         cfg.key_envs.insert("openai".into(), vec!["FREEFALL_TEST_UNSET_KEY_XYZ".into()]);
 
         let notes = serve_notes(&mut cfg);
